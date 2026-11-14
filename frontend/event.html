@@ -47,9 +47,10 @@
 
    <hr class=" opacity-50" >
    <div class="d-flex align-items-center gap-2">
-  <section class=" genres ms-5 d-flex gap-2">
+  <section class=" genres ms-5 d-flex gap-2" id="genregomb">
     <input type="radio" name="genre" id="all" value="all" checked>
     <label for="all">all</label>
+    
     <input type="radio" name="genre" id="Acustic" value="Acustic">
     <label for="Acustic">Acustic</label>
     <input type="radio" name="genre" id="Techno" value="Techno">
@@ -67,26 +68,73 @@
     </select>
   </section>
   
-  
+
   </div>
   <hr class="opacity-50" >
+
 
      
 
 
   
-</div>
-<div class="Events-text">
+
+<div class="Events-text mb-5">
   <span>Lumi Events</span>
 </div>
 <div class="container">
   <div class="row g-4" id="event-list">
+    
+
+
+</div>
+
+<div class="modal fade" id="eventModal" tabindex="-1"
+     aria-labelledby="eventModalTitle" aria-hidden="true">
+
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="wrap">
+          <div class="leftmodal">
+            <img src="" alt="Esemény képe" id="eventModalImage" class="img-fluid">
+          </div>
+          <div class="rightmodal">
+          <div class="modal-content">
+          
+            <div class="modal-header" id="modal-header">
+              
+
+              <p class="style mb-3" id="eventModalStyle"></p>
+              <h5 class="modal-title" id="eventModalTitle">Esemény</h5>
+              <button type="button" class="btn-close"
+                data-bs-dismiss="modal" aria-label="Bezárás"></button>
+            </div>
+
+          <div class="modal-body" id="eventModalBody">
+            
+            
+            </div>
+
+           
+       </div></div>
+        
+       </div>
+    </div>
+  </div>
+</div>
+
+
+
+
 
 
 
 
 </div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="event.js"></script>
+
 </body>
 
 

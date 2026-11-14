@@ -1,3 +1,10 @@
+function idoFormazasa(dateString) {
+  return new Date(dateString).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
 function setHeart(btn,on){
     btn.classList.toggle('active',on);
     btn.textContent =(on ? '♥':'♡');
@@ -7,34 +14,34 @@ function setHeart(btn,on){
 const events =  [
 
     {
-        id: 1,
+        id: 2,
         title:"FireStone",
         subtitle:"Summer Night Session",
         genre: "retro",
         date:"2026-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
         price:4000,
-        image:"/Képek/esemenyek/firestone.png"
+        image:"Képek/esemenyek/firestone.png"
     },
      {
-        id: 1,
+        id: 2,
         title:"FireStone",
         subtitle:"Summer Night Session",
-        genre: "retro",
+        genre: "pop",
         date:"2026-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
         price:4000,
-        image:"/Képek/esemenyek/urbanecho.png"
+        image:"Képek/esemenyek/urbanecho.png"
     },
      {
-        id: 1,
+        id: 2,
         title:"FireStone",
         subtitle:"Summer Night Session",
         genre: "retro",
         date:"2026-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
         price:4000,
-        image:"/Képek/esemenyek/theelectricmirage.png"
+        image:"Képek/esemenyek/theelectricmirage.png"
     },
 ]
 const eventList = document.getElementById("event-list");
@@ -65,7 +72,7 @@ function eventkiir(eventArray){
     });
         return `
     <div class="col-12 col-md-6 col-lg-4">
-<section class="card" style="max-width: 320px">
+<section class="card" style="max-width: 320px" data-event-id="${event.id}">
   <div class="d-flex row">
  <div class="datecard ms-3 mt-3"><p class="ho">Jun</p><p class="nap">14</p></div>
  <button type="button" class="heartcard" onclick="setHeart(this,true)" >♡</button>
@@ -76,7 +83,7 @@ function eventkiir(eventArray){
     <h4 class="card-title">${event.title}</h4>
     <p class="goldtext">${event.subtitle}</p>
     <p class="datetext">${formatteddate} ${time} ${event.location}</p>
-    <p class="style">Jazz & coctail</p>  
+    <p class="style">${event.genre}</p>  
     <hr class="opacity-50">
     <div class="d-flex gap-3">
     <p class="ar mt-2">From ${event.price}ft</p>
@@ -89,6 +96,15 @@ function eventkiir(eventArray){
  }).join("");
 }
 eventkiir(events);
+
+    eventList?.addEventListener("click", (e) => {
+  const card = e.target.closest(".card[data-event-id]");
+  if (!card) return;
+
+  const event = events.find(item => item.id == card.dataset.eventId);
+  if (event) reszletekMegnyit(event);
+});
+
 
 const haromevents =document.getElementById("events")
 
@@ -154,3 +170,81 @@ forgoevents.innerHTML=eventArray.map((event,index) =>{
 
 }forgoeventskiir(events);
 
+const genrebuttons = document.getElementById("genregomb")
+function genrebuttonskiir (eventArray){
+    if(!genrebuttons)return;
+    if(eventArray.length===0){
+        genrebuttons.innerHTML="<p>Nincs aktív events</p>"
+        return;
+    }
+    const genres = [...new Set(eventArray.map(event => event.genre))];
+
+    genrebuttons.innerHTML =`
+    
+    <input 
+            type="radio" 
+            name="genre" 
+            id="all" 
+            value="all" 
+            checked
+        >
+        <label for="all">All</label>
+
+        ${genres.map(genre => `
+            <input 
+                type="radio" 
+                name="genre" 
+                id="${genre}" 
+                value="${genre}"
+            >
+            <label for="${genre}">${genre}</label>
+        `).join("")}
+    `;
+genrebuttons.onchange = (e) => {
+        if (e.target.name !== "genre") return;
+
+        const selectedGenre = e.target.value;
+        const filteredEvents = selectedGenre === "all"
+            ? eventArray
+            : eventArray.filter(event => event.genre === selectedGenre);
+
+        eventkiir(filteredEvents);
+    };
+}
+
+
+
+genrebuttonskiir(events);
+
+
+const sortselect = document.getElementById("sortSelect");
+
+
+const eventModal = new bootstrap.Modal(
+  document.getElementById("eventModal")
+);
+
+function reszletekMegnyit(event) {
+
+
+document.getElementById('modal-header').InnerHTML = 
+  document.getElementById("eventModalTitle").textContent = event.title;
+    document.getElementById("eventModalImage").src = event.image;  
+    document.getElementById("eventModalStyle").textContent = event.genre;
+   
+
+
+  document.getElementById("eventModalBody").innerHTML = `
+    <p class="modalsub"> ${event.subtitle}</p>
+    <p>📅 ${event.date}</p>
+    <p>🕗 ${idoFormazasa(event.date)}</p>
+    <p>📍 ${event.location}</p>
+    <p><strong>Jegyár:</strong> ${event.price} Ft</p>
+    <p>${event.description ?? ""}</p>
+    <p class="sub">Ticket</p>
+    
+            <button type="button" class="modalbutton">Add to Cart ${event.price}</button>
+  `;
+
+  eventModal.show();
+}
