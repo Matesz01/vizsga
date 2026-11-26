@@ -3,7 +3,6 @@ package com.vizsga.lumi.service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.HtmlUtils;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EmailService {
@@ -24,29 +22,70 @@ public class EmailService {
     private String from;
 
     public void sendVerificationEmail(String to, String firstName, String code) {
-        String html = """
-                <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e0e0e0; border-radius: 8px;">
-                  <h2 style="color: #333;">Üdv, %s!</h2>
-                  <p style="color: #555;">Köszönjük a regisztrációt. Az alábbi kóddal tudod aktiválni a fiókodat:</p>
-                  <div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; text-align: center; background: #f4f4f4; padding: 16px; border-radius: 6px; color: #222;">
-                    %s
-                  </div>
-                  <p style="color: #777; font-size: 13px;">A kód 15 percig érvényes. Ha nem te regisztráltál, hagyd figyelmen kívül ezt a levelet.</p>
-                </div>
-                """.formatted(HtmlUtils.htmlEscape(firstName), code);
-
         try {
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(from);
             helper.setTo(to);
             helper.setSubject("Lumi – Fiók aktiválása");
-            helper.setText(html, true);   // true = HTML tartalom
+            helper.setText(buildHtml(firstName, code), true);
             mailSender.send(message);
         } catch (MessagingException | MailException e) {
-            log.error("Email küldési hiba: {}", e.getMessage(), e);
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
-                    "Az email küldése nem sikerült", e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Az aktiváló email küldése nem sikerült");
         }
+    }
+
+    private String buildHtml(String firstName, String code) {
+        String html = """
+                <!DOCTYPE html>
+                <html lang="hu">
+                <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:Arial,Helvetica,sans-serif;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f3f4f6;padding:32px 0;">
+                    <tr>
+                      <td align="center">
+                        <table role="presentation" width="480" cellspacing="0" cellpadding="0"
+                               style="background-color:#ffffff;border-radius:12px;overflow:hidden;">
+                          <tr>
+                            <td style="background-color:#4f46e5;padding:24px;text-align:center;">
+                              <h1 style="margin:0;color:#ffffff;font-size:26px;">Lumi</h1>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding:32px 32px 16px 32px;color:#111827;">
+                              <h2 style="margin:0 0 12px 0;font-size:20px;">Szia {{name}}!</h2>
+                              <p style="margin:0;font-size:15px;line-height:1.6;color:#374151;">
+                                Köszönjük a regisztrációt! A fiókod aktiválásához add meg az alábbi
+                                6 jegyű kódot az alkalmazásban.
+                              </p>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td align="center" style="padding:16px 32px;">
+                              <div style="display:inline-block;background-color:#eef2ff;border:2px dashed #4f46e5;
+                                          border-radius:10px;padding:16px 32px;font-size:34px;font-weight:bold;
+                                          letter-spacing:10px;color:#4f46e5;">
+                                {{code}}
+                              </div>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style="padding:8px 32px 32px 32px;">
+                              <p style="margin:0;font-size:13px;line-height:1.6;color:#6b7280;">
+                                A kód <strong>15 percig</strong> érvényes. Ha nem te regisztráltál,
+                                nyugodtan hagyd figyelmen kívül ezt az emailt.
+                              </p>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    </tr>
+                  </table>
+                </body>
+                </html>
+                """;
+        return html
+                .replace("{{name}}", HtmlUtils.htmlEscape(firstName))
+                .replace("{{code}}", code);
     }
 }
