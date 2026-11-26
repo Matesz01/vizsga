@@ -40,6 +40,13 @@ public class UserController {
         userService.softDelete(id);
     }
 
+    @PatchMapping("/ban/{id}")
+    public  void banUser(@PathVariable Integer id) {userService.banUser(id);}
+
+    @PatchMapping("/unban/{id}")
+    public  void unBanUser(@PathVariable Integer id) {userService.unBanUser(id);}
+
+
     @PatchMapping("/restore/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void restore(@PathVariable Integer id) {

@@ -6,6 +6,7 @@ import com.vizsga.lumi.dto.response.UserResponse;
 import com.vizsga.lumi.model.Role;
 import com.vizsga.lumi.model.User;
 import com.vizsga.lumi.repository.UserRepository;
+import jakarta.validation.constraints.Null;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -93,6 +94,23 @@ public class UserService {
         User user = findActiveUser(id);
         user.setIsDeleted(true);
         user.setDeletedAt(LocalDateTime.now());
+    }
+    @Transactional
+    public void banUser(Integer id){
+        User user = findActiveUser(id);
+        user.setIsBanned(true);
+        user.setIsDeleted(true);
+        user.setDeletedAt(LocalDateTime.now());
+    }
+    @Transactional
+    public void unBanUser(Integer id){
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Nincs ilyen felhasználó: " + id));
+
+        user.setIsBanned(false);
+        user.setIsDeleted(false);
+        user.setDeletedAt(null);
     }
 
     @Transactional
