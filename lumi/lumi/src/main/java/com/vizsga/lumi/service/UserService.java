@@ -19,10 +19,10 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserService {
+
     private final VerificationService verificationService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
 
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
@@ -30,21 +30,32 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ez az email már foglalt: " + request.getEmail());
         }
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ez a felhasználónév már foglalt: " + request.getUsername());
+        }
 
         User user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .email(request.getEmail())
+                .username(request.getUsername())
+                .phoneNumber(request.getPhoneNumber())
+                .bornDate(request.getBornDate().atStartOfDay())
+                .gender(request.getGender())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .profilePicture("default.png")
                 .role(Role.USER)
                 .emailVerified(false)
+                .isBanned(false)
                 .isDeleted(false)
                 .build();
 
         User saved = userRepository.save(user);
-        verificationService.issueCode(saved);
+        verificationService.issueCode(saved);   // aktiváló email küldése
         return toResponseDto(saved);
     }
+
     @Transactional(readOnly = true)
     public UserResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
@@ -54,49 +65,43 @@ public class UserService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Hibás email vagy jelszó.");
         }
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Hibás email vagy jelszó.");
-        }
-
         if (!Boolean.TRUE.equals(user.getEmailVerified())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "A fiók még nincs aktiválva. Add meg az emailben kapott kódot.");
         }
+        if (Boolean.TRUE.equals(user.getIsDeleted()) || Boolean.TRUE.equals(user.getIsBanned())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ez a fiók nem használható.");
+        }
 
         return toResponseDto(user);
-
     }
 
     @Transactional(readOnly = true)
     public List<UserResponse> getAll() {
-        return userRepository.findAll().stream()
+        return userRepository.findAllByIsDeletedFalse().stream()
                 .map(this::toResponseDto)
                 .toList();
     }
 
-    public UserResponse getById(Integer id){
-        User user = userRepository.findById(id)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Nincs ilyen felhasználó: "+id));
-        return toResponseDto(user);
+    @Transactional(readOnly = true)
+    public UserResponse getById(Integer id) {
+        return toResponseDto(findActiveUser(id));
     }
+
     @Transactional
     public void softDelete(Integer id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Nincs ilyen felhasználó: "+id));
+        User user = findActiveUser(id);
         user.setIsDeleted(true);
         user.setDeletedAt(LocalDateTime.now());
-
-        userRepository.save(user);
     }
+
     @Transactional
     public void restoreUser(Integer id) {
         User user = userRepository.findById(id)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Nincs ilyen felhasználó: "+id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Nincs ilyen felhasználó: " + id));
         user.setIsDeleted(false);
         user.setDeletedAt(null);
-
-        userRepository.save(user);
-
     }
 
     private User findActiveUser(Integer id) {
@@ -111,9 +116,13 @@ public class UserService {
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .email(user.getEmail())
+                .username(user.getUsername())
+                .phoneNumber(user.getPhoneNumber())
+                .bornDate(user.getBornDate().toLocalDate())
+                .gender(user.getGender())
+                .profilePicture(user.getProfilePicture())
                 .role(user.getRole())
                 .emailVerified(user.getEmailVerified())
                 .build();
     }
-
 }

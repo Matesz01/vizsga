@@ -42,7 +42,7 @@ public class UserController {
 
     @PatchMapping("/restore/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void patch(@PathVariable Integer id) {
+    public void restore(@PathVariable Integer id) {
         userService.restoreUser(id);
     }
 }
