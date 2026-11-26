@@ -9,10 +9,10 @@ import lombok.Setter;
 @Setter
 public class LoginRequest {
 
-    @Email
-    @NotBlank
+    @NotBlank(message = "Az email megadása kötelező")
+    @Email(message = "Nem érvényes email formátum")
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "A jelszó megadása kötelező")
     private String password;
 }
