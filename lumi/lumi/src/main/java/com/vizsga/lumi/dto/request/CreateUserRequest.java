@@ -30,6 +30,7 @@ public class CreateUserRequest {
 
     @NotBlank(message = "A felhasználónév megadása kötelező")
     @Size(min = 3, max = 50, message = "A felhasználónév 3-50 karakter legyen")
+    @Pattern(regexp = "^[^@\\s]+$", message = "A felhasználónév nem tartalmazhat @ jelet és szóközt")
     private String username;
 
     @NotBlank(message = "A telefonszám megadása kötelező")

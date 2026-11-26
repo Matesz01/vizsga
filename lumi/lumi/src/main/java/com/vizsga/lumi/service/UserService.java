@@ -59,12 +59,16 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse login(LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+        String identifier = request.getIdentifier().trim();
+
+        // először email alapján keres, ha nincs találat, felhasználónév alapján
+        User user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByUsername(identifier))
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Hibás email vagy jelszó."));
+                        HttpStatus.NOT_FOUND, "Nincs ilyen felhasználó."));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Hibás email vagy jelszó.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Hibás jelszó.");
         }
         if (!Boolean.TRUE.equals(user.getEmailVerified())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
@@ -76,7 +80,6 @@ public class UserService {
 
         return toResponseDto(user);
     }
-
     @Transactional(readOnly = true)
     public List<UserResponse> getAll() {
         return userRepository.findAllByIsDeletedFalse().stream()
