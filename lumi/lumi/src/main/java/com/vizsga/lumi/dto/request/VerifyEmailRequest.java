@@ -12,11 +12,11 @@ import lombok.Setter;
 @NoArgsConstructor
 public class VerifyEmailRequest {
 
-    @NotBlank
-    @Email
+    @NotBlank(message = "Az email megadása kötelező")
+    @Email(message = "Nem érvényes email formátum")
     private String email;
 
-    @NotBlank
+    @NotBlank(message = "A kód megadása kötelező")
     @Pattern(regexp = "\\d{6}", message = "A kód 6 számjegyből áll")
     private String code;
 }

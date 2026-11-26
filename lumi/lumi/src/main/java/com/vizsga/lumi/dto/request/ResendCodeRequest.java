@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ResendCodeRequest {
 
-    @NotBlank
-    @Email
+    @NotBlank(message = "Az email megadása kötelező")
+    @Email(message = "Nem érvényes email formátum")
     private String email;
 }

@@ -28,9 +28,10 @@ public class VerificationService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
 
+    // új kód generálása, titkosított mentése és elküldése emailben
     @Transactional
     public void issueCode(User user) {
-        codeRepository.invalidateActiveCodes(user.getId());
+        codeRepository.invalidateActiveCodes(user.getId(), LocalDateTime.now());
 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
 
@@ -38,7 +39,6 @@ public class VerificationService {
                 .user(user)
                 .codeHash(passwordEncoder.encode(code))
                 .expiresAt(LocalDateTime.now().plusMinutes(CODE_VALID_MINUTES))
-                .used(false)
                 .isDeleted(false)
                 .build();
         codeRepository.save(entity);
@@ -48,7 +48,8 @@ public class VerificationService {
 
     @Transactional
     public void verify(VerifyEmailRequest request) {
-        User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
+        User user = userRepository.findByEmail(request.getEmail())
+                .filter(u -> !Boolean.TRUE.equals(u.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Hibás email vagy kód"));
 
@@ -57,7 +58,7 @@ public class VerificationService {
         }
 
         TwoFactorCode stored = codeRepository
-                .findFirstByUser_IdAndUsedFalseAndIsDeletedFalseOrderByIdDesc(user.getId())
+                .findFirstByUser_IdAndIsDeletedFalseOrderByIdDesc(user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Nincs érvényes kód, kérj újat"));
 
@@ -68,13 +69,16 @@ public class VerificationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hibás email vagy kód");
         }
 
-        stored.setUsed(true);
+        // a kód felhasználva → soft delete, a fiók aktiválva
+        stored.setIsDeleted(true);
+        stored.setDeletedAt(LocalDateTime.now());
         user.setEmailVerified(true);
     }
 
     @Transactional
     public void resend(ResendCodeRequest request) {
-        User user = userRepository.findByEmailAndIsDeletedFalse(request.getEmail())
+        User user = userRepository.findByEmail(request.getEmail())
+                .filter(u -> !Boolean.TRUE.equals(u.getIsDeleted()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Nincs ilyen felhasználó"));
 
