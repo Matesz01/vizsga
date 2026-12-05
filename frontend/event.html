@@ -15,7 +15,7 @@
   <div class="d-none d-md-flex align-items-center">
     <a class="link" href="lumi-home2.html">Home</a>
     <a class="link" href="#events">Events</a>
-    <a class="link" href="#tickets">Tickets</a>
+    
     <a class="link" href="#about">About us</a>
     <span class="auth" id="authLinks"><a href="signin.html">Sign in</a><a class="primary" href="signup.html">Sign up</a></span>
     <div class="profile-menu" id="profileMenu" style="display:none;">
@@ -45,9 +45,9 @@
     
 </section>
 
-   <hr class=" opacity-50" >
-   <div class="d-flex align-items-center gap-2">
-  <section class=" genres ms-5 d-flex gap-2" id="genregomb">
+   <hr class=" opacity-50 vonal" >
+   <div class="d-flex align-items-center gap-2 eventtoolbar">
+  <section class=" genres  d-flex gap-2" id="genregomb">
     <input type="radio" name="genre" id="all" value="all" checked>
     <label for="all">all</label>
     
@@ -58,7 +58,7 @@
     <input type="radio" name="genre" id="Retro" value="Retro">
     <label for="Retro">Retro</label>  
   </section>
-  <section class="dropbox ms-auto  me-5 d-flex  " >
+  <section class="dropbox ms-auto  me-0 d-flex  " >
     <label for="orderby" class="orderbytext me-2 mt-1">Order by:</label>
     <select class="form-select" id="sort-event">
     <option value="datesoon">Date: soonest first</option>
@@ -70,7 +70,7 @@
   
 
   </div>
-  <hr class="opacity-50" >
+  <hr class="opacity-50 vonal" >
 
 
      
@@ -82,7 +82,7 @@
   <span>Lumi Events</span>
 </div>
 <div class="container">
-  <div class="row g-4" id="event-list">
+  <div class="row g-4 ms-5" id="event-list">
     
 
 
@@ -102,6 +102,8 @@
             
               <img src="" alt="Esemény képe" id="eventModalImage" class="img-fluid">
           </div>
+          <h1 class="modal-title" id="eventModalTitle">Esemény</h1>
+          
           <span class="styleevent" id="eventModalStyle"></span>
               </div>
           
@@ -109,16 +111,15 @@
             
               
               
-
+<div class="modal-body" id="eventModalBody">
+            
+       </div>
 
               
      
               
             
 
-          <div class="modal-body" id="eventModalBody">
-            <h1 class="modal-title" id="eventModalTitle">Esemény</h1>
-       </div>
         
        </div>
     </div>

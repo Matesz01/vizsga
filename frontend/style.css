@@ -407,6 +407,10 @@ body{ margin:0; min-height:100%; }   /* hogy a grid kitöltse a teljes magasság
     background-color: var(--gold);
     color: black;
 }
+.eventtoolbar{
+  padding-inline:10rem;
+}
+
 
 .genres input[type="radio"]{
   display: none;
@@ -414,7 +418,13 @@ body{ margin:0; min-height:100%; }   /* hogy a grid kitöltse a teljes magasság
 }
 
     
+.vonal{
 
+  width: 80%;
+  margin: 0 auto;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
 
 .orderbytext{
   color: var(--muted);
@@ -657,9 +667,10 @@ width: 50px;
 
 .img-frame img{
   display:block;
-  width:100%;
+  width:650px;
   height:300px;
   object-fit:cover;   
+  margin-top: 10px;
   
 }
 

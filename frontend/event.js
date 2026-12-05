@@ -5,11 +5,15 @@ function idoFormazasa(dateString) {
   });
 }
 
-function setHeart(btn,on){
-    btn.classList.toggle('active',on);
-    btn.textContent =(on ? '♥':'♡');
+function setHeart(btn){
+    const bekapcsolva= btn.classList.toggle('active');
+    btn.textContent =bekapcsolva ? '♥':'♡';
     
 }
+    
+
+
+   
 
 const events =  [
 
@@ -26,7 +30,7 @@ const events =  [
     },
      {
         id: 2,
-        title:"FireStone",
+        title:"Urban Echo",
         subtitle:"Summer Night Session",
         genre: "pop",
         date:"2026-11-14T20:00",
@@ -36,7 +40,7 @@ const events =  [
     },
      {
         id: 3,
-        title:"FireStone",
+        title:"The Electric Mirage",
         subtitle:"Summer Night Session",
         genre: "retro",
         date:"2026-11-14T20:00",
@@ -76,7 +80,7 @@ function eventkiir(eventArray){
 <section class="card" style="max-width: 320px" data-event-id="${event.id}">
   <div class="d-flex row">
  <div class="datecard ms-3 mt-3"><p class="ho">Jun</p><p class="nap">14</p></div>
- <button type="button" class="heartcard" onclick="setHeart(this,true)" >♡</button>
+ <button type="button" class="heartcard" onclick="setHeart(this)" >♡</button>
 
 </div>
   <div class="img-box"><img src="${event.image}" class="card-img-top" alt="${event.title}"></div>
@@ -99,11 +103,14 @@ function eventkiir(eventArray){
 eventkiir(events);
 
     eventList?.addEventListener("click", (e) => {
+        if (e.target.closest(".heartcard" )) return;
+        if (e.target.closest(".addtobutton")) return;
   const card = e.target.closest(".card[data-event-id]");
   if (!card) return;
+    const selectedEvenet = events.find(item => item.id == Number(card.dataset.eventId));
+  
+  if (selectedEvenet) reszletekMegnyit(selectedEvenet);
 
-  const event = events.find(item => item.id == card.dataset.eventId);
-  if (event) reszletekMegnyit(event);
 });
 
 
@@ -221,14 +228,13 @@ genrebuttonskiir(events);
 const sortselect = document.getElementById("sortSelect");
 
 
-const eventModal = new bootstrap.Modal(
-  document.getElementById("eventModal")
-);
+const modalElement = document.getElementById("eventModal");
 
 function reszletekMegnyit(event) {
+let mennyiseg = 1;
 
 
-document.getElementById('modal-header').InnerHTML = 
+document.getElementById("eventModalTitle").textContent = event.title;
 document.getElementById("eventModalImage").src = event.image; 
 document.getElementById("eventModalStyle").textContent = event.genre;
   document.getElementById("eventModalTitle").textContent = event.title;
@@ -249,17 +255,40 @@ document.getElementById("eventModalStyle").textContent = event.genre;
     
     <div class="ticketbutton">
          <div class="qty" data-max="10">
-  <button type="button" class="qty-btn" data-change="-1" aria-label="Kevesebb">−</button>
-  <span class="qty-value">1</span>
-  <button type="button" class="qty-btn" data-change="1" aria-label="Több">+</button>
+  <button type="button" class="qty-btn" data-change="-1" aria-label="Kevesebb" id="minusz">−</button>
+  <span class="qty-value">${mennyiseg}</span>
+  <button type="button" class="qty-btn" data-change="1" aria-label="Több" id="plusz">+</button>
 
 </div>
 
     
-            <button type="button" class="modalbutton">Add to Cart ${event.price}</button>
+            <button type="button" class="modalbutton" onclick="foglalaskuldes(${event.id}, ${mennyiseg})">Add to Cart ${event.price}</button>
             
             </div>
   `;
+  const mennyisegElem = document.querySelector(".qty-value");
+modalElement.querySelectorAll(".qty-btn").forEach((gomb) =>{
+    gomb.addEventListener("click", () => {
+        mennyiseg += Number(gomb.dataset.change);
+        mennyiseg = Math.max(1, Math.min(mennyiseg, 10));
+        mennyisegElem.textContent = mennyiseg;
+    })
+})
 
-  eventModal.show();
+ bootstrap.Modal.getOrCreateInstance(modalElement).show();
+}
+
+async function foglalaskuldes(eventId, mennyiseg) {
+    const response = await fetch("/api/foglalasok",{
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ eventId, mennyiseg })
+    });
+    const eredmeny = await response.json();
+    if (!response.ok) {
+        throw new Error(eredmeny.message || "Hiba történt a foglalás során.");
+    }
+    return eredmeny;
 }
