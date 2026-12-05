@@ -1,30 +1,53 @@
-const toggleBtn = document.getElementById('togglePassword');
-const passwordInput = document.getElementById('password');
+document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.getElementById('togglePassword');
+  const passwordInput = document.getElementById('password');
+  const form = document.getElementById('loginForm');
 
-toggleBtn.addEventListener('click', () => {
-  const isHidden = passwordInput.type === 'password';
-  passwordInput.type = isHidden ? 'text' : 'password';
-  toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
-});
+  if (!form || !passwordInput) {
+    console.error('Hiányzik a loginForm vagy a password elem a HTML-ből.');
+    return;
+  }
 
-const form = document.getElementById('loginForm');
+  toggleBtn?.addEventListener('click', () => {
+    const isHidden = passwordInput.type === 'password';
+    passwordInput.type = isHidden ? 'text' : 'password';
 
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-
-  const email = document.getElementById('email').value;
-  const password = document.getElementById('password').value;
-
-  const response = await fetch('http://192.168.11.158:8080/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
+    if (toggleBtn) {
+      toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+    }
   });
 
-  if (response.ok) {
-    localStorage.setItem('loggedIn', 'true');
-    window.location.href = 'lumi-home2.html';
-  } else {
-    alert('Hibás email vagy jelszó.');
-  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const identifierInput = document.getElementById('identifier');
+    if (!identifierInput) {
+      alert('Nem találom az azonosító mezőt. Ellenőrizd, hogy az id értéke „identifier”.');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://192.168.11.158:8080/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: identifierInput.value.trim(),
+          password: passwordInput.value
+        })
+      });
+
+      const body = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        alert(body?.message || `Sikertelen bejelentkezés (${response.status}).`);
+        return;
+      }
+
+      localStorage.setItem('loggedIn', 'true');
+      window.location.href = 'lumi-home2.html';
+    } catch (error) {
+      console.error('Bejelentkezési hiba:', error);
+      alert('Nem sikerült elérni a szervert. Ellenőrizd, hogy fut-e a backend, és engedélyezett-e a CORS.');
+    }
+  });
 });

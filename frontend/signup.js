@@ -38,30 +38,50 @@ const form = document.getElementById('signupForm');
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const firstName = document.getElementById('firstName').value;
-  const lastName = document.getElementById('lastName').value;
-  const email = document.getElementById('email').value;
+ const firstName = document.getElementById('firstName').value.trim();
+  const lastName = document.getElementById('lastName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const bornDate = document.getElementById('born_date').value;
+  const gender = document.querySelector('input[name="gender"]:checked')?.value;
   const password = document.getElementById('password').value;
-  const confirm = document.getElementById('passwordagain').value;
+  const confirmPassword = document.getElementById('passwordagain').value;
 
   if (password !== confirm) {
     alert('A két jelszó nem egyezik.');
     return;
   }
+const registrationData = {
+    firstName,
+    lastName,
+    email,
+    phone,
+    bornDate,
+    gender,
+    password
+  };
+ try {
+    const response = await fetch(`${API}/api/users`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(registrationData)
+    });
 
-  const response = await fetch(`${API}/api/users`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ firstName, lastName, email, password })
-  });
+    if (!response.ok) {
+      alert(await getResponseMessage(
+        response,
+        'Hiba történt a regisztráció során.'
+      ));
+      return;
+    }
 
-  if (response.ok) {
     registeredEmail = email;
     document.getElementById('verifyEmail').textContent = email;
     document.getElementById('verifyModal').classList.add('open');
-    codeInputs[0].focus();
-  } else {
-    alert('Hiba történt a regisztráció során.');
+    codeInputs[0]?.focus();
+  } catch (error) {
+    console.error('Regisztrációs hiba:', error);
+    alert('Nem sikerült elérni a szervert.');
   }
 });
 

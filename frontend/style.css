@@ -552,7 +552,9 @@ width: 50px;
   border: 2px solid var(--rose);
   padding-left: 10px;
   padding-right: 10px;
-
+  display: inline-block;
+  
+  
 }
 .ar{
   color: var(--ink);
@@ -561,28 +563,68 @@ width: 50px;
 .modal-body{
   background-color: var(--panel);
   color: var(--ink);
+  border-radius: 0px;
+   padding: 24px 32px 32px;
 }
+ .event-modal h1 {
+    margin: 0;
+    font: bold 40px Georgia, serif;
+  }
+
+  .event-modal h2 {
+    color: #d4a344;
+    font: italic bold 20px Georgia, serif;
+  }
 .modal{
-  align-items: center;
-  vertical-align: middle;
+  
   background-color: rgba(11,10,16,.8);
-  margin:auto;
+  
+  
+  
+  
 }
 .modal-footer{
   background-color: var(--panel);
-  border-top: 1px solid var(--line);
-  background-color: var(--panel);
+  border-radius: 0px;
 }
 .modal-header{
-  background-color: var(--panel);
-  border-bottom: 1px solid var(--line);
+    position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 230px;
+  padding: 24px;
+  border: 0;
+  background: linear-gradient(180deg, #963950 0%, #15121a 100%);
 }
+
 #eventModalTitle.modal-title{
   color: var(--ink);
+  display:block;
+  width:fit-content;       
+  margin-top:.8rem;
 }
 .modalsub{
   color: var(--gold);
   font-size: .9rem;
+}
+
+.styleevent{
+ display: inline-block;
+  padding: 5px 14px;
+  color: #d94b78;
+  border: 1px solid #b03b62;
+  border-radius: 20px;
+  margin-top: 15px;
+       
+  
+}
+.btn-close {
+  margin: 0;
+  filter: invert(1);
+  opacity: 1;
+  align-items: right;
 }
 .modalbutton{
   background-color:var(--gold);
@@ -591,5 +633,75 @@ width: 50px;
   border:none;
   padding: .4rem 1.1rem;
   border-radius: 2px, var(--gold);
+
   
+}
+.modalbutton:hover{
+  background-color: var(--panel);
+  color: var(--gold);
+  align-items: right;
+  border: 1px solid var(--gold);
+  padding: .4rem 1.1rem;
+  border-radius: 2px, var(--gold);
+}
+
+  
+  
+
+
+
+
+
+
+ .img-frame{ position:relative; display: block; }
+
+.img-frame img{
+  display:block;
+  width:100%;
+  height:300px;
+  object-fit:cover;   
+  
+}
+
+.img-frame::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg, var(--panel) 0%, rgba(21,18,26,0) 55%);
+}
+
+#eventModal .modal-dialog {
+  width: 700px;
+  max-width: 95vw;
+}
+
+
+.ticketbutton{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.qty{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--line);
+  border-radius:3px;
+}
+
+.qty-btn{
+  width:34px; height:38px;
+  background:none; border:none;
+  color:var(--ink);
+  font-size:1.1rem;
+  cursor:pointer;
+}
+.qty-btn:hover{ color:var(--gold); }
+
+.qty-value{
+  min-width:28px;
+  text-align:center;
+  font-weight:600;
 }

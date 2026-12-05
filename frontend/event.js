@@ -14,14 +14,15 @@ function setHeart(btn,on){
 const events =  [
 
     {
-        id: 2,
+        id: 1,
         title:"FireStone",
         subtitle:"Summer Night Session",
         genre: "retro",
         date:"2026-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
         price:4000,
-        image:"Képek/esemenyek/firestone.png"
+        image:"Képek/esemenyek/firestone.png",
+        longsub:"Firestone brings an evening of smooth jazz, crafted cocktails, and summer-night atmosphere. Join us for live music, great drinks, and a memorable night at Lumi."
     },
      {
         id: 2,
@@ -34,7 +35,7 @@ const events =  [
         image:"Képek/esemenyek/urbanecho.png"
     },
      {
-        id: 2,
+        id: 3,
         title:"FireStone",
         subtitle:"Summer Night Session",
         genre: "retro",
@@ -228,22 +229,36 @@ function reszletekMegnyit(event) {
 
 
 document.getElementById('modal-header').InnerHTML = 
+document.getElementById("eventModalImage").src = event.image; 
+document.getElementById("eventModalStyle").textContent = event.genre;
   document.getElementById("eventModalTitle").textContent = event.title;
-    document.getElementById("eventModalImage").src = event.image;  
-    document.getElementById("eventModalStyle").textContent = event.genre;
+     
+    
    
 
 
   document.getElementById("eventModalBody").innerHTML = `
-    <p class="modalsub"> ${event.subtitle}</p>
+    
     <p>📅 ${event.date}</p>
     <p>🕗 ${idoFormazasa(event.date)}</p>
     <p>📍 ${event.location}</p>
     <p><strong>Jegyár:</strong> ${event.price} Ft</p>
+         
     <p>${event.description ?? ""}</p>
     <p class="sub">Ticket</p>
     
+    <div class="ticketbutton">
+         <div class="qty" data-max="10">
+  <button type="button" class="qty-btn" data-change="-1" aria-label="Kevesebb">−</button>
+  <span class="qty-value">1</span>
+  <button type="button" class="qty-btn" data-change="1" aria-label="Több">+</button>
+
+</div>
+
+    
             <button type="button" class="modalbutton">Add to Cart ${event.price}</button>
+            
+            </div>
   `;
 
   eventModal.show();
