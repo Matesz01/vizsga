@@ -4,7 +4,14 @@ function idoFormazasa(dateString) {
     minute: "2-digit"
   });
 }
+function datumFormazasa(dateString) {return new Date(dateString).toLocaleDateString("en-GB", {
 
+    day: "2-digit",
+    month: "short",
+    year: "numeric"}
+).toUpperCase()
+   
+}
 function setHeart(btn){
     const bekapcsolva= btn.classList.toggle('active');
     btn.textContent =bekapcsolva ? '♥':'♡';
@@ -22,9 +29,9 @@ const events =  [
         title:"FireStone",
         subtitle:"Summer Night Session",
         genre: "retro",
-        date:"2026-11-14T20:00",
+        date:"2028-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
-        price:4000,
+        price:5000,
         image:"Képek/esemenyek/firestone.png",
         longsub:"Firestone brings an evening of smooth jazz, crafted cocktails, and summer-night atmosphere. Join us for live music, great drinks, and a memorable night at Lumi."
     },
@@ -33,7 +40,7 @@ const events =  [
         title:"Urban Echo",
         subtitle:"Summer Night Session",
         genre: "pop",
-        date:"2026-11-14T20:00",
+        date:"2027-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
         price:4000,
         image:"Képek/esemenyek/urbanecho.png"
@@ -45,7 +52,7 @@ const events =  [
         genre: "retro",
         date:"2026-11-14T20:00",
         location:"Lumi Budapest, IX. kerület",
-        price:4000,
+        price:6000,
         image:"Képek/esemenyek/theelectricmirage.png"
     },
 ]
@@ -177,6 +184,43 @@ forgoevents.innerHTML=eventArray.map((event,index) =>{
 
 
 }forgoeventskiir(events);
+const sortselect = document.getElementById("sortSelect");
+let selectedGenre = "all";
+function listaszures(eventArray) {
+    let lista = selectedGenre === "all" 
+    ? [...eventArray] 
+    : eventArray.filter(event => event.genre === selectedGenre);
+    switch(sortselect.value){
+        case "date-asc":
+            lista.sort((a,b) => new Date(a.date) - new Date(b.date));
+            break;
+        case "date-desc":
+            lista.sort((a,b) => new Date(b.date) - new Date(a.date));
+            break;
+        case "price-asc":
+            lista.sort((a,b) => a.price - b.price);
+            break;
+        case "price-desc":
+            lista.sort((a,b) => b.price - a.price);
+            break;
+    }
+    eventkiir(lista);
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const genrebuttons = document.getElementById("genregomb")
 function genrebuttonskiir (eventArray){
@@ -211,12 +255,10 @@ function genrebuttonskiir (eventArray){
 genrebuttons.onchange = (e) => {
         if (e.target.name !== "genre") return;
 
-        const selectedGenre = e.target.value;
-        const filteredEvents = selectedGenre === "all"
-            ? eventArray
-            : eventArray.filter(event => event.genre === selectedGenre);
+        selectedGenre = e.target.value;
+    listaszures(eventArray);
 
-        eventkiir(filteredEvents);
+        
     };
 }
 
@@ -225,8 +267,10 @@ genrebuttons.onchange = (e) => {
 genrebuttonskiir(events);
 
 
-const sortselect = document.getElementById("sortSelect");
 
+sortselect?.addEventListener("change", () => {
+    listaszures(events);
+});
 
 const modalElement = document.getElementById("eventModal");
 
@@ -245,7 +289,7 @@ document.getElementById("eventModalStyle").textContent = event.genre;
 
   document.getElementById("eventModalBody").innerHTML = `
     
-    <p>📅 ${event.date}</p>
+    <p>📅 ${datumFormazasa(event.date)}</p>
     <p>🕗 ${idoFormazasa(event.date)}</p>
     <p>📍 ${event.location}</p>
     <p><strong>Jegyár:</strong> ${event.price} Ft</p>

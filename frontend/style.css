@@ -431,14 +431,14 @@ body{ margin:0; min-height:100%; }   /* hogy a grid kitöltse a teljes magasság
   white-space: nowrap;
   
 }
-#sort-event {
+#sortSelect {
     background-color: #15121A !important;
     color: #F4EEE4 !important;
     
     color-scheme: dark;
 }
 
-#sort-event option {
+#sortSelect option {
     background-color: #15121A !important;
     color: #F4EEE4 !important;
 }
