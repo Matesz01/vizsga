@@ -34,12 +34,12 @@
 <div class="name-row">
   <div class="halffield">
     <label for="firstName">Firstname</label>
-    <input type="text" id="firstName" placeholder="James">
+    <input type="text" id="firstName" placeholder="James" required>
   </div>
 
  <div class="halffield">
     <label for="lastName">Lastname</label>
-    <input type="text" id="lastName" placeholder="Smith">
+    <input type="text" id="lastName" placeholder="Smith" required>
   </div>
 </div>
 
@@ -50,30 +50,30 @@
 
   <div class="field">
     <label for="email">Email</label>
-    <input type="email" id="email" placeholder="you@email.com">
+    <input type="email" id="email" placeholder="you@email.com" required>
   </div>
 
 
   <div class="field">
     <label for="tel">Phone Number</label>
-    <input type="tel" id="phone" placeholder="+36308954745">
+    <input type="tel" id="phone" placeholder="+36308954745" required>
   </div>
 
    <div class="field">
-    <label for="tel">Birth Date</label>
-    <input type="date" id="born_date" placeholder="">
+    <label for="born_date">Birth Date</label>
+    <input type="date" id="born_date" placeholder="" required>
   </div>
 
-  <form action="">
-  <input type="radio" name="gender" value="male" checked> Male<br>
-  <input type="radio" name="gender" value="female"> Female<br>
   
-</form>
+  <input type="radio" name="gender" value="male" checked required> Male<br>
+  <input type="radio" name="gender" value="female" required> Female<br>
+  
+
 
   <div class="field">
     <label for="password">Password</label>
     <div class="password-wrap">
-      <input type="password" id="password" placeholder="••••••••">
+      <input type="password" id="password" placeholder="••••••••" required>
       <button type="button" id="togglePassword">Show</button>
     </div>
   </div>
@@ -81,7 +81,7 @@
   <div class="field">
     <label for="passwordagain">Confirm password</label>
     <div class="password-wrap">
-      <input type="password" id="passwordagain" placeholder="••••••••">
+      <input type="password" id="passwordagain" placeholder="••••••••" required>
       <button type="button" id="toggleConfirm">Show</button>
     </div>
   </div>

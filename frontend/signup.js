@@ -10,6 +10,14 @@ function wireToggle(btnId, inputId){
     btn.textContent = isHidden ? 'Hide' : 'Show';
   });
 }
+async function getResponseMessage(response, fallback){
+  try{
+    const data = await response.json();
+    return data.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 wireToggle('togglePassword', 'password');
 wireToggle('toggleConfirm', 'passwordagain');
@@ -47,7 +55,7 @@ form.addEventListener('submit', async (e) => {
   const password = document.getElementById('password').value;
   const confirmPassword = document.getElementById('passwordagain').value;
 
-  if (password !== confirm) {
+  if (password !== confirmPassword) {
     alert('A két jelszó nem egyezik.');
     return;
   }
