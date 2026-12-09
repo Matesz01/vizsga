@@ -18,44 +18,40 @@ function setHeart(btn){
     
 }
     
+const API ="http://192.168.11.158:8080";
+let events = [];
+   async function esemenyekBetoltese() {
+    try {
+        const response = await fetch(`${API}/api/events`);
+        if (!response.ok) {
+            throw new Error(`Sikertelen eseménybetöltés: ${response.status}`);
+        }
+        const data = await response.json();
+        events = data.map(adat => ({
+            id: adat.id,
+            title: adat.name,
+            description: adat.description,
+            genre: adat.category,
+            date: adat.startTime ?? adat.eventDate,
+            location: adat.location,
+            price: Number(adat.price),
+            image: adat.imgUrl ??
+adat.img_url ?? adat.imagUrl,        }));
+eventkiir(events);
+genrebuttonskiir(events);
+haromeventskiir(events);
+forgoeventskiir(events);
+        
+    } catch (error) {
+        console.error("Error fetching events:", error);
+        if (eventList) {
+        eventList.innerHTML ="<p>Hiba történt az események betöltése során. Kérlek, próbáld újra később.</p>";
+    }
+    }
+    
+}
 
 
-   
-
-const events =  [
-
-    {
-        id: 1,
-        title:"FireStone",
-        subtitle:"Summer Night Session",
-        genre: "retro",
-        date:"2028-11-14T20:00",
-        location:"Lumi Budapest, IX. kerület",
-        price:5000,
-        image:"Képek/esemenyek/firestone.png",
-        longsub:"Firestone brings an evening of smooth jazz, crafted cocktails, and summer-night atmosphere. Join us for live music, great drinks, and a memorable night at Lumi."
-    },
-     {
-        id: 2,
-        title:"Urban Echo",
-        subtitle:"Summer Night Session",
-        genre: "pop",
-        date:"2027-11-14T20:00",
-        location:"Lumi Budapest, IX. kerület",
-        price:4000,
-        image:"Képek/esemenyek/urbanecho.png"
-    },
-     {
-        id: 3,
-        title:"The Electric Mirage",
-        subtitle:"Summer Night Session",
-        genre: "retro",
-        date:"2026-11-14T20:00",
-        location:"Lumi Budapest, IX. kerület",
-        price:6000,
-        image:"Képek/esemenyek/theelectricmirage.png"
-    },
-]
 const eventList = document.getElementById("event-list");
 
 function eventkiir(eventArray){
@@ -93,7 +89,7 @@ function eventkiir(eventArray){
   <div class="img-box"><img src="${event.image}" class="card-img-top" alt="${event.title}"></div>
   <div class="card-body">
     <h4 class="card-title">${event.title}</h4>
-    <p class="goldtext">${event.subtitle}</p>
+    <p class="goldtext">${event.description}</p>
     <p class="datetext">${formatteddate} ${time} ${event.location}</p>
     <p class="style">${event.genre}</p>  
     <hr class="opacity-50">
@@ -204,7 +200,7 @@ function listaszures(eventArray) {
             lista.sort((a,b) => b.price - a.price);
             break;
     }
-    eventkiir(lista);
+    
 
 }
 
@@ -264,7 +260,7 @@ genrebuttons.onchange = (e) => {
 
 
 
-genrebuttonskiir(events);
+
 
 
 
@@ -336,3 +332,41 @@ async function foglalaskuldes(eventId, mennyiseg) {
     }
     return eredmeny;
 }
+async function getcartCount() {
+    const userId = localStorage.getItem("userId");
+    const badge = document.getElementById("cartBadge");
+    if (!userId || !badge) {
+        return;
+    }
+
+     try {
+        const response = await fetch(
+            `${API}/api/cart/user/${userId}?reserved=false`
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                `Hiba történt a kosár lekérése során: ${response.status}`
+            );
+        }
+
+        const cartItems = await response.json();
+
+        const count = cartItems.reduce(
+            (sum, item) => sum + Number(item.quantity || 0),
+            0
+        );
+      
+
+          badge.textContent = count;
+badge.classList.toggle("zero", count === 0);
+    } catch (error) {
+        console.error("Kosárlekérési hiba:", error);
+        badge.textContent = "0";
+    }
+
+
+
+}
+getcartCount();
+esemenyekBetoltese();

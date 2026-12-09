@@ -48,6 +48,7 @@ form.addEventListener('submit', async (e) => {
 
  const firstName = document.getElementById('firstName').value.trim();
   const lastName = document.getElementById('lastName').value.trim();
+  const nickName = document.getElementById('nickName').value.trim();
   const email = document.getElementById('email').value.trim();
   const phone = document.getElementById('phone').value.trim();
   const bornDate = document.getElementById('born_date').value;
@@ -62,10 +63,11 @@ form.addEventListener('submit', async (e) => {
 const registrationData = {
     firstName,
     lastName,
+    username: nickName,
     email,
-    phone,
+    phoneNumber: phone,
     bornDate,
-    gender,
+    gender: gender.toUpperCase(),
     password
   };
  try {

@@ -41,7 +41,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) {
         alert(body?.message || `Sikertelen bejelentkezés (${response.status}).`);
         return;
-      }
+      }const userId = body?.userId ?? body?.id ?? body?.user?.id;
+
+if (userId != null) {
+    localStorage.setItem("userId", String(userId));
+}
 
       localStorage.setItem('loggedIn', 'true');
       window.location.href = 'lumi-home2.html';
