@@ -6,7 +6,6 @@ import com.vizsga.lumi.dto.response.UserResponse;
 import com.vizsga.lumi.model.Role;
 import com.vizsga.lumi.model.User;
 import com.vizsga.lumi.repository.UserRepository;
-import jakarta.validation.constraints.Null;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -34,6 +33,10 @@ public class UserService {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Ez a felhasználónév már foglalt: " + request.getUsername());
+        }
+        if (userRepository.existsByPhoneNumber(request.getPhoneNumber())){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ez a telefonszám már foglalt: "+request.getPhoneNumber());
         }
 
         User user = User.builder()

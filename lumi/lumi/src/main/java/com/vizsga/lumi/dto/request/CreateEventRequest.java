@@ -44,14 +44,14 @@ public class CreateEventRequest {
     @PositiveOrZero(message = "Az ár nem lehet negatív")
     private Integer price;
 
-    private Boolean hasTable;   // nem kötelező, alapértelmezés: false
+    private Boolean hasTable;
 
     @NotNull(message = "A maximális létszám megadása kötelező")
     @Positive(message = "A maximális létszám legalább 1 legyen")
     private Integer maxCapacity;
 
     @Size(max = 255, message = "A kép elérési útja legfeljebb 255 karakter lehet")
-    private String imgUrl;      // nem kötelező, alapértelmezés: default-event.png
+    private String imgUrl;
 
     @NotNull(message = "Az életkori korlát megadása kötelező")
     private LocalDateTime age;
@@ -59,5 +59,5 @@ public class CreateEventRequest {
     @NotNull(message = "A nem megadása kötelező")
     private EventGender gender;
 
-    private String extra;       // nem kötelező
+    private String extra;
 }

@@ -69,7 +69,7 @@ public class VerificationService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hibás email vagy kód");
         }
 
-        // a kód felhasználva → soft delete, a fiók aktiválva
+
         stored.setIsDeleted(true);
         stored.setDeletedAt(LocalDateTime.now());
         user.setEmailVerified(true);

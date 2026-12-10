@@ -83,7 +83,7 @@ public class EventService {
         event.setDeletedAt(LocalDateTime.now());
     }
 
-    // --- szabad helyek kezelése: a későbbi foglalás/vásárlás szolgáltatás hívja majd ---
+
 
     @Transactional
     public void reserveSeats(Integer eventId, int count) {

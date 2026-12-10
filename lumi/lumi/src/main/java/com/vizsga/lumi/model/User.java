@@ -30,7 +30,7 @@ public class User {
     @Column(name = "username", nullable = false, unique = true, length = 50)
     private String username;
 
-    @Column(name = "phone_number", nullable = false, length = 12)
+    @Column(name = "phone_number", nullable = false,unique = true, length = 12)
     private String phoneNumber;
 
     @Column(name = "born_date", nullable = false)
