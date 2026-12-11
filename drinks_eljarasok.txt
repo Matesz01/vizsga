@@ -1,0 +1,37 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateDrinks`(IN `nameIN` VARCHAR(50), IN `priceIN` INT, IN `categoryIN` VARCHAR(255), IN `img_urlIN` VARCHAR(255))
+INSERT INTO drinks (name, price, category, img_url)
+VALUES (nameIN, priceIN, categoryIN, img_urlIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllDrinks`()
+SELECT id, name, price, category, img_url, created_at, updated_at, deleted_at, is_deleted
+FROM drinks
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetDrinksById`(IN `idIN` INT)
+SELECT id, name, price, category, img_url, created_at, updated_at, deleted_at, is_deleted
+FROM drinks
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteDrinks`(IN `idIN` INT)
+UPDATE drinks
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateDrinks`(IN `idIN` INT, IN `nameIN` VARCHAR(50), IN `priceIN` INT, IN `categoryIN` VARCHAR(255), IN `img_urlIN` VARCHAR(255))
+UPDATE drinks
+SET name = nameIN,
+    price = priceIN,
+    category = categoryIN,
+    img_url = img_urlIN
+WHERE id = idIN$$
+DELIMITER ;

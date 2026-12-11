@@ -1,0 +1,37 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateCart`(IN `users_idIN` INT, IN `events_idIN` INT, IN `quantityIN` INT, IN `tablesIN` TINYINT, IN `table_reservationsIN` ENUM('NONE','SMALL','MEDIUM','LARGE'), IN `is_reservedIN` TINYINT)
+INSERT INTO cart (users_id, events_id, quantity, tables, table_reservations, is_reserved)
+VALUES (users_idIN, events_idIN, quantityIN, tablesIN, table_reservationsIN, is_reservedIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllCarts`()
+SELECT id, users_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetCartById`(IN `idIN` INT)
+SELECT id, users_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteCart`(IN `idIN` INT)
+UPDATE cart
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateCart`(IN `idIN` INT, IN `quantityIN` INT, IN `tablesIN` TINYINT, IN `table_reservationsIN` VARCHAR(10), IN `is_reservedIN` TINYINT)
+UPDATE cart
+SET quantity = quantityIN,
+    tables = tablesIN,
+    table_reservations = table_reservationsIN,
+    is_reserved = is_reservedIN
+WHERE id = idIN$$
+DELIMITER ;

@@ -1,0 +1,42 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateStatistics`(IN `events_idIN` INT, IN `ticket_sellsIN` INT, IN `incomeIN` INT, IN `visitors_numberIN` INT, IN `cancelled_ticketsIN` INT, IN `table_reservations_numberIN` INT, IN `events_visitorIN` INT, IN `favorite_eventsIN` VARCHAR(255), IN `not_appearedIN` INT, IN `likeIN` INT)
+INSERT INTO statistics (events_id, ticket_sells, income, visitors_number, cancelled_tickets, table_reservations_number, events_visitor, favorite_events, not_appeared, `like`)
+VALUES (events_idIN, ticket_sellsIN, incomeIN, visitors_numberIN, cancelled_ticketsIN, table_reservations_numberIN, events_visitorIN, favorite_eventsIN, not_appearedIN, likeIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllStatistics`()
+SELECT id, events_id, ticket_sells, income, visitors_number, cancelled_tickets, table_reservations_number, events_visitor, favorite_events, not_appeared, `like`, created_at, updated_at, deleted_at, is_deleted
+FROM statistics
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetStatisticsById`(IN `idIN` INT)
+SELECT id, events_id, ticket_sells, income, visitors_number, cancelled_tickets, table_reservations_number, events_visitor, favorite_events, not_appeared, `like`, created_at, updated_at, deleted_at, is_deleted
+FROM statistics
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteStatistics`(IN `idIN` INT)
+UPDATE statistics
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateStatistics`(IN `idIN` INT, IN `ticket_sellsIN` INT, IN `incomeIN` INT, IN `visitors_numberIN` INT, IN `cancelled_ticketsIN` INT, IN `table_reservations_numberIN` INT, IN `events_visitorIN` INT, IN `favorite_eventsIN` VARCHAR(255), IN `not_appearedIN` INT, IN `likeIN` INT)
+UPDATE statistics
+SET ticket_sells = ticket_sellsIN,
+    income = incomeIN,
+    visitors_number = visitors_numberIN,
+    cancelled_tickets = cancelled_ticketsIN,
+    table_reservations_number = table_reservations_numberIN,
+    events_visitor = events_visitorIN,
+    favorite_events = favorite_eventsIN,
+    not_appeared = not_appearedIN,
+    `like` = likeIN
+WHERE id = idIN$$
+DELIMITER ;
