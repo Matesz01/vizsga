@@ -1,0 +1,35 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateTwoFactorCodes`(IN `usersidIN` INT, IN `code_hashIN` VARCHAR(255), IN `expires_atIN` DATETIME)
+INSERT INTO two_factor_codes (users_id, code_hash, expires_at)
+VALUES (usersidIN, code_hashIN, expires_atIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllTwoFactorCodes`()
+SELECT id, users_id, code_hash, expires_at, created_at, updated_at, deleted_at, is_deleted
+FROM two_factor_codes
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetTwoFactorCodesById`(IN `idIN` INT)
+SELECT id, users_id, code_hash, expires_at, created_at, updated_at, deleted_at, is_deleted
+FROM two_factor_codes
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteTwoFactorCodes`(IN `idIN` INT)
+UPDATE two_factor_codes
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateTwoFactorCodes`(IN `idIN` INT, IN `code_hashIN` VARCHAR(255), IN `expires_atIN` DATETIME)
+UPDATE two_factor_codes
+SET code_hash = codehashIN,
+    expires_at = expiresatIN
+WHERE id = idIN$$
+DELIMITER ;

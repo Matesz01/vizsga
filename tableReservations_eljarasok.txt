@@ -1,0 +1,36 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateTableReservations`(IN `users_idIN` INT, IN `events_idIN` INT, IN `reservation_dateIN` DATETIME, IN `sizeIN` ENUM('NONE','SMALL','MEDIUM','LARGE'))
+INSERT INTO table_reservations (users_id, events_id, reservation_date, size)
+VALUES (users_idIN, events_idIN, reservation_dateIN, sizeIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllTableReservations`()
+SELECT id, users_id, events_id, reservation_date, status, size, created_at, updated_at, deleted_at, is_deleted
+FROM table_reservations
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetTableReservationsById`(IN `idIN` INT)
+SELECT id, users_id, events_id, reservation_date, status, size, created_at, updated_at, deleted_at, is_deleted
+FROM table_reservations
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteTableReservations`(IN `idIN` INT)
+UPDATE table_reservations
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateTableReservations`(IN `idIN` INT, IN `reservation_dateIN` DATETIME, IN `statusIN` TINYINT, IN `sizeIN` ENUM('NONE','SMALL','MEDIUM','LARGE'))
+UPDATE table_reservations
+SET reservation_date = reservationdateIN,
+    status = statusIN,
+    size = sizeIN
+WHERE id = idIN$$
+DELIMITER ;

@@ -1,0 +1,37 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateContact`(IN `phone_numberIN` VARCHAR(12), IN `emailIN` VARCHAR(254), IN `addressIN` VARCHAR(255), IN `opening_hoursIN` VARCHAR(255))
+INSERT INTO contact (phone_number, email, address, opening_hours)
+VALUES (phone_numberIN, emailIN, addressIN, opening_hoursIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllContact`()
+SELECT id, phone_number, email, address, opening_hours, created_at, updated_at, deleted_at, is_deleted
+FROM contact
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetContactById`(IN `idIN` INT)
+SELECT id, phone_number, email, address, opening_hours, created_at, updated_at, deleted_at, is_deleted
+FROM contact
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteContact`(IN `idIN` INT)
+UPDATE contact
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateContact`(IN `idIN` INT, IN `phone_numberIN` VARCHAR(12), IN `emailIN` VARCHAR(254), IN `addressIN` VARCHAR(255), IN `opening_hoursIN` VARCHAR(255))
+UPDATE contact
+SET phone_number = phone_numberIN,
+    `e-mail` = emailIN,
+    address = addressIN,
+    opening_hours = opening_hoursIN
+WHERE id = idIN$$
+DELIMITER ;
