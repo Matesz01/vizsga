@@ -1,0 +1,41 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateUsers`(IN `first_nameIN` VARCHAR(50), IN `last_nameIN` VARCHAR(50), IN `emailIN` VARCHAR(254), IN `usernameIN` VARCHAR(50), IN `phone_numberIN` VARCHAR(12), IN `born_dateIN` DATETIME, IN `password_hashIN` VARCHAR(255), IN `genderIN` ENUM('MALE','FEMALE'), IN `profile_pictureIN` VARCHAR(255))
+INSERT INTO users (first_name, last_name, email, username, phone_number, born_date, password_hash, gender, profile_picture)
+VALUES (first_nameIN, last_nameIN, emailIN, usernameIN, phone_numberIN, born_dateIN, password_hashIN, genderIN, profile_pictureIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllUsers`()
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned, created_at, updated_at, deleted_at, is_deleted
+FROM users
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUsersById`(IN `idIN` INT)
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned, created_at, updated_at, deleted_at, is_deleted
+FROM users
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteUsers`(IN `idIN` INT)
+UPDATE users
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateUsers`(IN `idIN` INT, IN `first_nameIN` VARCHAR(50), IN `last_nameIN` VARCHAR(50), IN `emailIN` VARCHAR(254), IN `usernameIN` VARCHAR(50), IN `phoneIN` VARCHAR(12), IN `born_dateIN` DATETIME, IN `genderIN` ENUM('MALE','FEMALE'), IN `profile_pictureIN` VARCHAR(255))
+UPDATE users
+SET first_name = first_nameIN,
+    last_name = last_nameIN,
+    email = emailIN,
+    username = usernameIN,
+    phone_number = phoneIN,
+    born_date = born_dateIN,
+    gender = genderIN,
+    profile_picture = profile_pictureIN
+WHERE id = idIN$$
+DELIMITER ;

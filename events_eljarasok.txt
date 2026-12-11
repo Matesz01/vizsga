@@ -1,0 +1,48 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateEvents`(IN `nameIN` VARCHAR(50), IN `descriptionIN` TEXT, IN `dateIN` DATETIME, IN `startIN` DATETIME, IN `endIN` DATETIME, IN `locationIN` VARCHAR(255), IN `categoryIN` VARCHAR(255), IN `priceIN` INT, IN `tableIN` TINYINT, IN `max_capacityIN` INT, IN `capacity_leftIN` INT, IN `img_urlIN` VARCHAR(255), IN `ageIN` DATETIME, IN `genderIN` ENUM('MALE','FEMALE','MIXED'), IN `extraIN` TEXT)
+INSERT INTO events (name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra)
+VALUES (nameIN, descriptionIN, dateIN, startIN, endIN, locationIN, categoryIN, priceIN, tableIN, max_capacityIN, capacity_leftIN, img_urlIN, ageIN, genderIN, extraIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllEvents`()
+SELECT id, name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra, created_at, updated_at, deleted_at, is_deleted
+FROM events
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetEventsById`(IN `idIN` INT)
+SELECT id, name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra, created_at, updated_at, deleted_at, is_deleted
+FROM events
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteEvents`(IN `idIN` INT)
+UPDATE events
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateEvents`(IN `idIN` INT, IN `nameIN` VARCHAR(50), IN `descriptionIN` TEXT, IN `dateIN` DATETIME, IN `startIN` DATETIME, IN `endIN` DATETIME, IN `locationIN` VARCHAR(255), IN `categoryIN` VARCHAR(255), IN `priceIN` INT, IN `tableIN` TINYINT, IN `max_capacityIN` INT, IN `capacity_leftIN` INT, IN `img_urlIN` VARCHAR(255), IN `ageIN` DATETIME, IN `genderIN` ENUM('MALE','FEMALE','MIXED'), IN `extraIN` TEXT)
+UPDATE events
+SET name = nameIN,
+    description = descriptionIN,
+    `date` = dateIN,
+    `start` = startIN,
+    `end` = endIN,
+    location = locationIN,
+    category = categoryIN,
+    price = priceIN,
+    `table` = tableIN,
+    max_capacity = max_capacityIN,
+    capacity_left = capacity_leftIN,
+    img_url = img_urlIN,
+    age = ageIN,
+    gender = genderIN,
+    extra = extraIN
+WHERE id = idIN$$
+DELIMITER ;

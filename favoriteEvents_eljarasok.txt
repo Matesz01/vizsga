@@ -1,0 +1,35 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateFavoriteEvents`(IN `users_idIN` INT, IN `events_idIN` INT)
+INSERT INTO favorite_events (users_id, events_id)
+VALUES (users_idIN, events_idIN)$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAllFavoriteEvents`()
+SELECT id, users_id, events_id, created_at, updated_at, deleted_at, is_deleted
+FROM favorite_events
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFavoriteEventsById`(IN `idIN` INT)
+SELECT id, users_id, events_id, created_at, updated_at, deleted_at, is_deleted
+FROM favorite_events
+WHERE id = idIN AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `SoftDeleteFavoriteEvents`(IN `idIN` INT)
+UPDATE favorite_events
+SET is_deleted = 1,
+    deleted_at = NOW()
+WHERE id = idIN$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateFavoriteEvents`(IN `idIN` INT, IN `users_idIN` INT, IN `events_idIN` INT)
+UPDATE favorite_events
+SET users_id = users_idIN,
+    events_id = events_idIN
+WHERE id = idIN$$
+DELIMITER ;
