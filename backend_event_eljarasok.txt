@@ -1,0 +1,62 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_get_all`()
+SELECT id, name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra, created_at, updated_at, deleted_at, is_deleted
+FROM events
+WHERE is_deleted = 0 
+ORDER BY `start` ASC$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_get_by_id`(IN `p_id` INT)
+SELECT id, name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra, created_at, updated_at, deleted_at, is_deleted
+FROM events
+WHERE id = p_id AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_get_by_category`(IN `p_category` VARCHAR(255))
+SELECT id, name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra, created_at, updated_at, deleted_at, is_deleted
+FROM events
+WHERE LOWER(category) = LOWER(p_category) AND is_deleted = 0
+ORDER BY `start` ASC$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_create`(IN `p_name` VARCHAR(50), IN `p_description` TEXT, IN `p_date` DATETIME, IN `p_start` DATETIME, IN `p_end` DATETIME, IN `p_location` VARCHAR(255), IN `p_category` VARCHAR(255), IN `p_price` INT, IN `p_table` TINYINT, IN `p_max_capacity` INT, IN `p_capacity_left` INT, IN `p_img_url` VARCHAR(255), IN `p_age` DATETIME, IN `p_gender` VARCHAR(10), IN `p_extra` TEXT, OUT `p_id` INT)
+BEGIN
+INSERT INTO events (name, description, `date`, `start`, `end`, location, category, price, `table`, max_capacity, capacity_left, img_url, age, gender, extra, is_deleted)
+VALUES (p_name, p_description, p_date, p_start, p_end, p_location, p_category, p_price, p_table, p_max_capacity, p_capacity_left, p_img_url, p_age,
+p_gender, p_extra, 0);
+SET p_id = LAST_INSERT_ID();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_soft_delete`(IN `p_id` INT, IN `p_now` DATETIME, OUT `p_affected` INT)
+BEGIN
+UPDATE events
+SET is_deleted = 1, deleted_at = p_now
+WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_decrease_capacity`(IN `p_id` INT, IN `p_count` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE events
+SET capacity_left = capacity_left - p_count
+WHERE id = p_id AND is_deleted = 0 AND capacity_left >= p_count;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `event_increase_capacity`(IN `p_id` INT, IN `p_count` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE events
+SET capacity_left = capacity_left + p_count
+WHERE id = p_id AND capacity_left + p_count <= max_capacity;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;

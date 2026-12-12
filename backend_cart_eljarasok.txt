@@ -1,0 +1,93 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_get_all`()
+SELECT id, users_id AS user_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE is_deleted = 0
+ORDER BY id DESC$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_get_by_id`(IN `p_id` INT)
+SELECT id, users_id AS user_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE id = p_id AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_get_by_user`(IN `p_user_id` INT)
+SELECT id, users_id AS user_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE users_id = p_user_id AND is_deleted = 0 
+ORDER BY id DESC$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_get_by_user_reserved`(IN `p_user_id` INT, IN `p_reserved` TINYINT)
+SELECT id, users_id AS user_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE users_id = p_user_id AND is_reserved = p_reserved AND is_deleted = 0
+ORDER BY id DESC$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_get_by_table_size`(IN `p_table_size` VARCHAR(10))
+SELECT id, users_id AS user_id, events_id, quantity, tables, table_reservations, is_reserved, created_at, updated_at, deleted_at, is_deleted
+FROM cart
+WHERE table_reservations = p_table_size AND is_deleted = 0
+ORDER BY id DESC$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_exists_by_user_event`(IN `p_user_id` INT, IN `p_event_id` INT, OUT `p_count` INT)
+SELECT COUNT(id) INTO p_count 
+FROM cart
+WHERE users_id = p_user_id AND events_id = p_event_id AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_create`(IN `p_user_id` INT, IN `p_event_id` INT, IN `p_quantity` INT, IN `p_tables` TINYINT, IN `p_table_size` VARCHAR(10), IN `p_is_reserved` TINYINT, OUT `p_id` INT)
+BEGIN
+INSERT INTO cart (users_id, events_id, quantity, tables, table_reservations, is_reserved, is_deleted)
+VALUES (p_user_id, p_event_id, p_quantity, p_tables, p_table_size, p_is_reserved, 0);
+SET p_id = LAST_INSERT_ID();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_mark_reserved`(IN `p_id` INT, IN `p_quantity` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE cart SET is_reserved = 1
+WHERE id = p_id AND quantity = p_quantity AND is_reserved = 0 AND is_deleted = 0;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_mark_unreserved`(IN `p_id` INT, IN `p_quantity` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE cart
+SET is_reserved = 0
+WHERE id = p_id AND quantity = p_quantity AND is_reserved = 1 AND is_deleted = 0;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_update_quantity`(IN `p_id` INT, IN `p_old_quantity` INT, IN `p_new_quantity` INT, IN `p_reserved` TINYINT, OUT `p_affected` INT)
+BEGIN
+UPDATE cart
+SET quantity = p_new_quantity
+WHERE id = p_id AND quantity = p_old_quantity AND is_reserved = p_reserved AND is_deleted = 0;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `cart_mark_deleted`(IN `p_id` INT, IN `p_quantity` INT, IN `p_reserved` TINYINT, IN `p_now` DATETIME, OUT `p_affected` INT)
+BEGIN
+UPDATE cart
+SET is_deleted = 1, deleted_at = p_now, is_reserved = 0
+WHERE id = p_id AND quantity = p_quantity AND is_reserved = p_reserved AND is_deleted = 0;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
