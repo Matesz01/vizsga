@@ -1,0 +1,118 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_ban`(IN `p_id` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE users
+SET is_banned = 1, is_deleted = 1, deleted_at = NOW() WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_create`(IN `p_first_name` VARCHAR(50), IN `p_last_name` VARCHAR(50), IN `p_email` VARCHAR(254), IN `p_username` VARCHAR(50), IN `p_phone_number` VARCHAR(12), IN `p_born_date` DATETIME, IN `p_role` VARCHAR(10), IN `p_password_hash` VARCHAR(255), IN `p_email_verified` TINYINT, IN `p_gender` VARCHAR(10), IN `p_profile_picture` VARCHAR(255), IN `p_is_banned` TINYINT, OUT `p_id` INT)
+BEGIN
+INSERT INTO users (first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned, is_deleted)
+VALUES (p_first_name, p_last_name, p_email, p_username, p_phone_number, p_born_date, p_role, p_password_hash, p_email_verified, p_gender, p_profile_picture, p_is_banned, 0);
+SET p_id = LAST_INSERT_ID();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_restore`(IN `p_id` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE users
+SET is_deleted = 0, deleted_at = NULL
+WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_soft_delete`(IN `p_id` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE users
+SET is_deleted = 1, deleted_at = NOW() 
+WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_unban`(IN `p_id` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE users
+SET is_banned = 0, is_deleted = 0, deleted_at = NULL WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_verify_email`(IN `p_id` INT, OUT `p_affected` INT)
+BEGIN
+UPDATE users
+SET email_verified = 1
+WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_get_all`()
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned, created_at, updated_at, deleted_at, is_deleted
+FROM users 
+WHERE is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_get_by_id`(IN `p_id` INT)
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned, created_at, updated_at, deleted_at, is_deleted
+FROM users
+WHERE id = p_id AND is_deleted = 0$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_get_by_id_any`(IN `p_id` INT)
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned,
+created_at, updated_at, deleted_at, is_deleted
+FROM users
+WHERE id = p_id$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_get_by_email`(IN `p_email` VARCHAR(254))
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned,
+created_at, updated_at, deleted_at, is_deleted
+FROM users
+WHERE email = p_email$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_get_by_username`(IN `p_username` VARCHAR(50))
+SELECT id, first_name, last_name, email, username, phone_number, born_date, role, password_hash, email_verified, gender, profile_picture, is_banned,
+created_at, updated_at, deleted_at, is_deleted
+FROM users WHERE
+username = p_username$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_exists_by_email`(IN `p_email` VARCHAR(254), OUT `p_count` INT)
+SELECT COUNT(id)
+INTO p_count 
+FROM users 
+WHERE email = p_email$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_exists_by_username`(IN `p_username` VARCHAR(50), OUT `p_count` INT)
+SELECT COUNT(id)
+INTO p_count
+FROM users
+WHERE username = p_username$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `user_exists_by_phone`(IN `p_phone` VARCHAR(12), OUT `p_count` INT)
+SELECT COUNT(id)
+INTO p_count
+FROM users
+WHERE phone_number = p_phone$$
+DELIMITER ;

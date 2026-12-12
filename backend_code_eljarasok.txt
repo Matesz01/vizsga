@@ -1,0 +1,37 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `code_get_latest`(IN `p_user_id` INT)
+SELECT id, users_id AS user_id, code_hash, expires_at, created_at, updated_at, deleted_at, is_deleted
+FROM two_factor_codes
+WHERE users_id = p_user_id AND is_deleted = 0
+ORDER BY id DESC
+LIMIT 1$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `code_create`(IN `p_user_id` INT, IN `p_code_hash` VARCHAR(255), IN `p_expires_at` DATETIME, OUT `p_id` INT)
+BEGIN
+INSERT INTO two_factor_codes (users_id, code_hash, expires_at, is_deleted)
+VALUES (p_user_id, p_code_hash, p_expires_at, 0);
+SET p_id = LAST_INSERT_ID();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `code_invalidate_active`(IN `p_user_id` INT, IN `p_now` DATETIME, OUT `p_affected` INT)
+BEGIN
+UPDATE two_factor_codes
+SET is_deleted = 1, deleted_at = p_now
+WHERE users_id = p_user_id AND is_deleted = 0;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `code_mark_used`(IN `p_id` INT, IN `p_now` DATETIME, OUT `p_affected` INT)
+BEGIN
+UPDATE two_factor_codes
+SET is_deleted = 1, deleted_at = p_now
+WHERE id = p_id;
+SET p_affected = ROW_COUNT();
+END$$
+DELIMITER ;
