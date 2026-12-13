@@ -7,8 +7,10 @@ import com.vizsga.lumi.model.event.Event;
 import com.vizsga.lumi.model.cart.TableSize;
 import com.vizsga.lumi.model.user.User;
 import com.vizsga.lumi.repository.cart.CartRepository;
+import com.vizsga.lumi.repository.cart.CartStoredRepository;
 import com.vizsga.lumi.repository.event.EventRepository;
 import com.vizsga.lumi.repository.UserRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -30,18 +32,27 @@ public class CartService {
     private static final String RETRY_MESSAGE = "A tétel közben módosult, próbáld újra";
 
     private final CartRepository cartRepository;
+    private final CartStoredRepository cartStoredRepository;
     private final UserRepository userRepository;
     private final EventRepository eventRepository;
     private final EventService eventService;
     private final EmailService emailService;
+    private final EntityManager entityManager;
 
     @Transactional
     public CartResponse addToCart(CreateCartRequest request) {
+
         User user = userRepository.findByIdAndIsDeletedFalse(request.getUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
                         "Nincs ilyen felhasználó: " + request.getUserId()));
         if (Boolean.TRUE.equals(user.getIsBanned())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ez a fiók le van tiltva.");
+        }
+        if (!Boolean.TRUE.equals(user.getEmailVerified())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "A fiókod még nincs aktiválva"
+            );
         }
 
         Event event = eventRepository.findByIdAndIsDeletedFalse(request.getEventId())
@@ -76,7 +87,7 @@ public class CartService {
 
     @Transactional(readOnly = true)
     public List<CartResponse> getAll() {
-        return cartRepository.findAllByIsDeletedFalseOrderByIdDesc().stream()
+        return cartRepository.findAllByIsDeletedFalse().stream()
                 .map(this::toResponseDto)
                 .toList();
     }
@@ -93,8 +104,8 @@ public class CartService {
                         "Nincs ilyen felhasználó: " + userId));
 
         List<Cart> items = (reserved == null)
-                ? cartRepository.findAllByUser_IdAndIsDeletedFalseOrderByIdDesc(userId)
-                : cartRepository.findAllByUser_IdAndIsReservedAndIsDeletedFalseOrderByIdDesc(userId, reserved);
+                ? cartRepository.findAllByUser_IdAndIsDeletedFalse(userId)
+                : cartRepository.findAllByUser_IdAndIsReservedAndIsDeletedFalse(userId, reserved);
 
         return items.stream().map(this::toResponseDto).toList();
     }
@@ -108,7 +119,7 @@ public class CartService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Ismeretlen asztalméret: " + tableSize + " (NONE, SMALL, MEDIUM, LARGE)");
         }
-        return cartRepository.findAllByTableSizeAndIsDeletedFalseOrderByIdDesc(size).stream()
+        return cartRepository.findAllByTableSizeAndIsDeletedFalse(size).stream()
                 .map(this::toResponseDto)
                 .toList();
     }
@@ -117,8 +128,19 @@ public class CartService {
     @Transactional
     public CartResponse reserve(Integer cartId) {
         Cart cart = findActiveCart(cartId);
+
+        if (!Boolean.TRUE.equals(cart.getUser().getEmailVerified())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "A foglaláshoz előbb aktiválnod kell a fiókodat."
+            );
+        }
+
         if (Boolean.TRUE.equals(cart.getIsReserved())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ez a tétel már le van foglalva");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ez a tétel már le van foglalva"
+            );
         }
         assertEventNotStarted(cart.getEvent());
         assertAgeAllowed(cart.getUser(), cart.getEvent());
@@ -126,7 +148,7 @@ public class CartService {
         Integer eventId = cart.getEvent().getId();
         int quantity = cart.getQuantity();
 
-        if (cartRepository.markReserved(cartId, quantity) == 0) {
+        if (cartStoredRepository.markReserved(cartId, quantity) == 0) {
             // lehet, hogy egy másik kérés közben már lefoglalta (pl. dupla kattintás)
             boolean nowReserved = cartRepository.findByIdAndIsDeletedFalse(cartId)
                     .map(c -> Boolean.TRUE.equals(c.getIsReserved()))
@@ -153,7 +175,7 @@ public class CartService {
         Integer eventId = cart.getEvent().getId();
         int quantity = cart.getQuantity();
 
-        if (cartRepository.markUnreserved(cartId, quantity) == 0) {
+        if (cartStoredRepository.markUnreserved(cartId, quantity) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, RETRY_MESSAGE);
         }
         eventService.releaseSeats(eventId, quantity);
@@ -167,6 +189,7 @@ public class CartService {
     public CartResponse changeQuantity(Integer cartId, int newQuantity) {
         Cart cart = findActiveCart(cartId);
         int oldQuantity = cart.getQuantity();
+
         if (newQuantity == oldQuantity) {
             return toResponseDto(cart);
         }
@@ -179,7 +202,9 @@ public class CartService {
             assertEventNotStarted(cart.getEvent());
         }
 
-        if (cartRepository.updateQuantity(cartId, oldQuantity, newQuantity, reserved) == 0) {
+        if (cartStoredRepository.updateQuantity(
+                cartId, oldQuantity, newQuantity, reserved
+        ) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, RETRY_MESSAGE);
         }
 
@@ -191,7 +216,9 @@ public class CartService {
             }
         }
 
-        return toResponseDto(findActiveCart(cartId));
+        entityManager.refresh(cart);
+
+        return toResponseDto(cart);
     }
 
 
@@ -202,7 +229,7 @@ public class CartService {
         Integer eventId = cart.getEvent().getId();
         int quantity = cart.getQuantity();
 
-        if (cartRepository.markDeleted(cartId, quantity, reserved, LocalDateTime.now()) == 0) {
+        if (cartStoredRepository.markDeleted(cartId, quantity, reserved, LocalDateTime.now()) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, RETRY_MESSAGE);
         }
         if (reserved) {

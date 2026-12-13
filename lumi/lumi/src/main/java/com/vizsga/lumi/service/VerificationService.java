@@ -5,6 +5,7 @@ import com.vizsga.lumi.dto.request.VerifyEmailRequest;
 import com.vizsga.lumi.model.TwoFactorCode;
 import com.vizsga.lumi.model.user.User;
 import com.vizsga.lumi.repository.twoFactorCode.TwoFactorCodeRepository;
+import com.vizsga.lumi.repository.twoFactorCode.TwoFactorCodeStoredRepository;
 import com.vizsga.lumi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -27,11 +28,12 @@ public class VerificationService {
     private final TwoFactorCodeRepository codeRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final TwoFactorCodeStoredRepository storedCodeRepository;
 
     // új kód generálása, titkosított mentése és elküldése emailben
     @Transactional
     public void issueCode(User user) {
-        codeRepository.invalidateActiveCodes(user.getId(), LocalDateTime.now());
+        storedCodeRepository.invalidateActiveCodes(user.getId(), LocalDateTime.now());
 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
 
@@ -58,7 +60,7 @@ public class VerificationService {
         }
 
         TwoFactorCode stored = codeRepository
-                .findFirstByUser_IdAndIsDeletedFalseOrderByIdDesc(user.getId())
+                .findByUserIdAndIsDeletedFalse(user.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Nincs érvényes kód, kérj újat"));
 

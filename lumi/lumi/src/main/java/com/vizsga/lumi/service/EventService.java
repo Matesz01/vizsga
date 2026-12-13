@@ -4,6 +4,7 @@ import com.vizsga.lumi.dto.request.CreateEventRequest;
 import com.vizsga.lumi.dto.response.EventResponse;
 import com.vizsga.lumi.model.event.Event;
 import com.vizsga.lumi.repository.event.EventRepository;
+import com.vizsga.lumi.repository.event.EventStoredRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.List;
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final EventStoredRepository eventStoredRepository;
 
     @Transactional
     public EventResponse createEvent(CreateEventRequest request) {
@@ -51,7 +53,7 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public List<EventResponse> getAll() {
-        return eventRepository.findAllByIsDeletedFalseOrderByStartTimeAsc().stream()
+        return eventRepository.findAllByIsDeletedFalse().stream()
                 .map(this::toResponseDto)
                 .toList();
     }
@@ -64,7 +66,7 @@ public class EventService {
     @Transactional(readOnly = true)
     public List<EventResponse> getByCategory(String category) {
         List<EventResponse> events = eventRepository
-                .findAllByCategoryIgnoreCaseAndIsDeletedFalseOrderByStartTimeAsc(category.trim())
+                .findAllByCategory(category.trim())
                 .stream()
                 .map(this::toResponseDto)
                 .toList();
@@ -87,16 +89,27 @@ public class EventService {
 
     @Transactional
     public void reserveSeats(Integer eventId, int count) {
-        if (eventRepository.decreaseCapacity(eventId, count) == 0) {
-            findActiveEvent(eventId);   // ha nincs ilyen esemény, 404-et dob
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Nincs elég szabad hely az eseményen");
+        if (count <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
+        int affectedRows = eventStoredRepository.decreaseCapacity(eventId, count);
+
+        if (affectedRows == 0) {
+            eventRepository.findByIdAndIsDeletedFalse(eventId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Nincs ilyen aktív esemény"
+                    ));
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Nincs elég szabad hely az eseményen"
+            );
         }
     }
-
     @Transactional
     public void releaseSeats(Integer eventId, int count) {
-        eventRepository.increaseCapacity(eventId, count);
+        eventStoredRepository.increaseCapacity(eventId, count);
     }
 
     private Event findActiveEvent(Integer id) {

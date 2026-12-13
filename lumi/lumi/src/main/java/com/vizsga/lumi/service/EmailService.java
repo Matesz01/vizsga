@@ -4,14 +4,15 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.HtmlUtils;
 import com.vizsga.lumi.model.cart.TableSize;
+import org.springframework.scheduling.annotation.Async;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
@@ -23,10 +24,12 @@ import java.util.Locale;
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 
     @Value("${spring.mail.username}")
     private String from;
 
+    @Async
     public void sendVerificationEmail(String to, String firstName, String code) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -37,8 +40,7 @@ public class EmailService {
             helper.setText(buildHtml(firstName, code), true);
             mailSender.send(message);
         } catch (MessagingException | MailException e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Az aktiváló email küldése nem sikerült");
+            log.error("Nem sikerült elküldeni az aktiváló emailt erre a címre: {}", to, e);
         }
     }
 
@@ -110,6 +112,7 @@ public class EmailService {
     ) {
     }
 
+    @Async
     public void sendReservationEmail(ReservationDetails d) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
@@ -120,10 +123,11 @@ public class EmailService {
             helper.setText(buildReservationHtml(d), true);
             mailSender.send(message);
         } catch (MessagingException | MailException e) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "A visszaigazoló email küldése nem sikerült");
+            log.error("Nem sikerült elküldeni a foglalási visszaigazoló emailt erre a címre: {}",
+                    d.to(), e);
         }
     }
+
 
     private String buildReservationHtml(ReservationDetails d) {
         Locale hu = Locale.of("hu", "HU");
