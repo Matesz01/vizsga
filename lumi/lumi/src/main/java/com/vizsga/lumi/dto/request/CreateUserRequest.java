@@ -1,6 +1,6 @@
 package com.vizsga.lumi.dto.request;
 
-import com.vizsga.lumi.model.Gender;
+import com.vizsga.lumi.model.user.Gender;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

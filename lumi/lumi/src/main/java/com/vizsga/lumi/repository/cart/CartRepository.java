@@ -1,7 +1,7 @@
-package com.vizsga.lumi.repository;
+package com.vizsga.lumi.repository.cart;
 
-import com.vizsga.lumi.model.Cart;
-import com.vizsga.lumi.model.TableSize;
+import com.vizsga.lumi.model.cart.Cart;
+import com.vizsga.lumi.model.cart.TableSize;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

@@ -11,7 +11,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.HtmlUtils;
-import com.vizsga.lumi.model.TableSize;
+import com.vizsga.lumi.model.cart.TableSize;
 
 import java.text.NumberFormat;
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package com.vizsga.lumi.repository;
+package com.vizsga.lumi.repository.twoFactorCode;
 
 import com.vizsga.lumi.model.TwoFactorCode;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,6 +1,6 @@
-package com.vizsga.lumi.repository;
+package com.vizsga.lumi.repository.event;
 
-import com.vizsga.lumi.model.Event;
+import com.vizsga.lumi.model.event.Event;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

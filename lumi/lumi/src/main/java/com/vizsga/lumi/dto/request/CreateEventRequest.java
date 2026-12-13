@@ -1,6 +1,6 @@
 package com.vizsga.lumi.dto.request;
 
-import com.vizsga.lumi.model.EventGender;
+import com.vizsga.lumi.model.event.EventGender;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

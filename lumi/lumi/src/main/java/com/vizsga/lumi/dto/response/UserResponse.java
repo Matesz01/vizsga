@@ -1,7 +1,7 @@
 package com.vizsga.lumi.dto.response;
 
-import com.vizsga.lumi.model.Gender;
-import com.vizsga.lumi.model.Role;
+import com.vizsga.lumi.model.user.Gender;
+import com.vizsga.lumi.model.user.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

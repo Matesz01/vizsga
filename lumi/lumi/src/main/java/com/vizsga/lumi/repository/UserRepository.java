@@ -1,6 +1,6 @@
 package com.vizsga.lumi.repository;
 
-import com.vizsga.lumi.model.User;
+import com.vizsga.lumi.model.user.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

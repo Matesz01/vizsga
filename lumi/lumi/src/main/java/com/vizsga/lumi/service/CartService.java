@@ -2,12 +2,12 @@ package com.vizsga.lumi.service;
 
 import com.vizsga.lumi.dto.request.CreateCartRequest;
 import com.vizsga.lumi.dto.response.CartResponse;
-import com.vizsga.lumi.model.Cart;
-import com.vizsga.lumi.model.Event;
-import com.vizsga.lumi.model.TableSize;
-import com.vizsga.lumi.model.User;
-import com.vizsga.lumi.repository.CartRepository;
-import com.vizsga.lumi.repository.EventRepository;
+import com.vizsga.lumi.model.cart.Cart;
+import com.vizsga.lumi.model.event.Event;
+import com.vizsga.lumi.model.cart.TableSize;
+import com.vizsga.lumi.model.user.User;
+import com.vizsga.lumi.repository.cart.CartRepository;
+import com.vizsga.lumi.repository.event.EventRepository;
 import com.vizsga.lumi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

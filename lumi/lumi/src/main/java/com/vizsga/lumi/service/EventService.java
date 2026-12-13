@@ -2,8 +2,8 @@ package com.vizsga.lumi.service;
 
 import com.vizsga.lumi.dto.request.CreateEventRequest;
 import com.vizsga.lumi.dto.response.EventResponse;
-import com.vizsga.lumi.model.Event;
-import com.vizsga.lumi.repository.EventRepository;
+import com.vizsga.lumi.model.event.Event;
+import com.vizsga.lumi.repository.event.EventRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

@@ -1,6 +1,6 @@
 package com.vizsga.lumi.dto.request;
 
-import com.vizsga.lumi.model.TableSize;
+import com.vizsga.lumi.model.cart.TableSize;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

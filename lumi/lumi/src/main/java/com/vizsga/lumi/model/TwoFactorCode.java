@@ -1,5 +1,6 @@
 package com.vizsga.lumi.model;
 
+import com.vizsga.lumi.model.user.User;
 import jakarta.persistence.*;
 import lombok.*;
 

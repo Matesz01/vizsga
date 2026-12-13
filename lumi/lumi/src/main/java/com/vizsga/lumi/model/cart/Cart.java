@@ -1,5 +1,7 @@
-package com.vizsga.lumi.model;
+package com.vizsga.lumi.model.cart;
 
+import com.vizsga.lumi.model.event.Event;
+import com.vizsga.lumi.model.user.User;
 import jakarta.persistence.*;
 import lombok.*;
 

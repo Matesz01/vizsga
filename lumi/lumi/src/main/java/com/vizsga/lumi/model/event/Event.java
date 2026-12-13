@@ -1,4 +1,4 @@
-package com.vizsga.lumi.model;
+package com.vizsga.lumi.model.event;
 
 import jakarta.persistence.*;
 import lombok.*;

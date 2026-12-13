@@ -1,6 +1,6 @@
 package com.vizsga.lumi.dto.response;
 
-import com.vizsga.lumi.model.EventGender;
+import com.vizsga.lumi.model.event.EventGender;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

@@ -1,6 +1,6 @@
 package com.vizsga.lumi.dto.response;
 
-import com.vizsga.lumi.model.TableSize;
+import com.vizsga.lumi.model.cart.TableSize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
