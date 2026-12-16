@@ -1,0 +1,6 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `InvalidateActiveTwoFactorCodes`(IN `userIdIN` INT, IN `nowIN` INT)
+UPDATE two_factor_codes
+SET is_deleted = 1, deleted_at = nowIN
+WHERE users_id = userIdIN AND is_deleted = 0$$
+DELIMITER ;

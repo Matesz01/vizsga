@@ -1,0 +1,19 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `DecreaseEventCapacity`(IN `idIN` INT, IN `countIN` INT)
+BEGIN
+UPDATE events
+SET capacity_left = capacity_left - countIN
+WHERE id = idIN AND is_deleted = 0 AND capacity_left >= countIN;
+SELECT ROW_COUNT() AS affected;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `IncreaseEventCapacity`(IN `idIN` INT, IN `countIN` INT)
+BEGIN
+UPDATE events
+SET capacity_left = capacity_left + countIN
+WHERE id = idIN AND capacity_left + countIN <= max_capacity;
+SELECT ROW_COUNT() AS affected;
+END$$
+DELIMITER ;

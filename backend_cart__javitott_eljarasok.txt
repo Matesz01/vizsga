@@ -1,0 +1,39 @@
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkCartDeleted`(IN `idIN` INT, IN `quantityIN` INT, IN `reservedIN` TINYINT, IN `nowIN` DATETIME)
+BEGIN
+UPDATE cart
+SET is_deleted = 1, deleted_at = nowIN, is_reserved = 0
+WHERE id = idIN AND quantity = quantityIN AND is_reserved = reservedIN AND is_deleted = 0;
+SELECT ROW_COUNT() AS affected;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkCartReserved`(IN `idIN` INT, IN `quantityIN` INT)
+BEGIN
+UPDATE cart
+SET is_reserved = 1
+WHERE id = idIN AND quantity = quantityIN AND is_reserved = 0 AND is_deleted = 0;
+SELECT ROW_COUNT() AS affected;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `MarkCartUnreserved`(IN `idIN` INT, IN `quantityIN` INT)
+BEGIN
+UPDATE cart
+SET is_reserved = 0
+WHERE id = idIN AND quantity = quantityIN AND is_reserved = 1 AND is_deleted = 0;
+SELECT ROW_COUNT() AS affected;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE DEFINER=`root`@`localhost` PROCEDURE `UpdateCartQuantity`(IN `idIN` INT, IN `oldQuantityIN` INT, IN `newQuantityIN` INT, IN `reservedIN` INT)
+BEGIN
+UPDATE cart
+SET quantity = newQuantityIN
+WHERE id = idIN AND quantity = oldQuantityIN AND is_reserved = reservedIN AND is_deleted = 0;
+SELECT ROW_COUNT() AS affected;
+END$$
+DELIMITER ;
